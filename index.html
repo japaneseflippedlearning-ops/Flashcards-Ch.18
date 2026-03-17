@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>みんなの日本語 第18課 · 暗記カード</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: #121212;  /* dark background as requested */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 1rem;
+        }
+
+        .game-container {
+            max-width: 720px;
+            width: 100%;
+            background-color: #1e1e1e;
+            border-radius: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 0 1px #333;
+            padding: 2rem 1.8rem;
+            color: #f0f0f0;
+        }
+
+        .title-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.8rem;
+            border-bottom: 2px solid #3a3a3a;
+            padding-bottom: 1rem;
+        }
+
+        .title-bar h1 {
+            font-size: 1.9rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #ffb347, #ff7e5f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .direction-toggle {
+            display: flex;
+            gap: 0.5rem;
+            background: #2a2a2a;
+            padding: 0.3rem;
+            border-radius: 3rem;
+            border: 1px solid #444;
+        }
+
+        .direction-btn {
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            background: transparent;
+            color: #aaa;
+        }
+
+        .direction-btn.active {
+            background: #ff8c5a;
+            color: #121212;
+            box-shadow: 0 2px 8px rgba(255, 140, 90, 0.4);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            color: #b0b0b0;
+            margin-bottom: 2rem;
+            background: #262626;
+            padding: 0.8rem 1.2rem;
+            border-radius: 2rem;
+        }
+
+        .stack-badge {
+            background: #333;
+            padding: 0.2rem 1rem;
+            border-radius: 2rem;
+            color: #ffb27f;
+        }
+
+        .card {
+            background: #262626;
+            border-radius: 2.5rem;
+            padding: 2.5rem 1.8rem;
+            margin-bottom: 2rem;
+            border: 1px solid #3e3e3e;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03), 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        .question-box {
+            text-align: center;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question-label {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #ffa36b;
+            margin-bottom: 1rem;
+        }
+
+        .question-text {
+            font-size: 2.7rem;
+            font-weight: 600;
+            line-height: 1.3;
+            word-break: break-word;
+        }
+
+        .sample-sentence {
+            margin-top: 1.5rem;
+            font-size: 1.3rem;
+            color: #cfcfcf;
+            background: #1c1c1c;
+            padding: 1rem 1.5rem;
+            border-radius: 3rem;
+            border-left: 5px solid #ff8c5a;
+            text-align: left;
+            font-style: italic;
+        }
+
+        .sample-sentence small {
+            display: block;
+            color: #a0a0a0;
+            margin-top: 0.5rem;
+            font-size: 1rem;
+            font-style: normal;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .answer-section {
+            margin-top: 2rem;
+            border-top: 1px dashed #444;
+            padding-top: 1.8rem;
+        }
+
+        .answer-revealed {
+            background: #2b2b2b;
+            border-radius: 2rem;
+            padding: 1.5rem;
+            border: 1px solid #5f5f5f;
+        }
+
+        .answer-word {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #ffc89c;
+            margin-bottom: 0.5rem;
+        }
+
+        .answer-translation {
+            font-size: 1.2rem;
+            color: #ccc;
+        }
+
+        .action-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .primary-btn {
+            background: #ff8c5a;
+            border: none;
+            color: #121212;
+            font-weight: 700;
+            padding: 1rem 2.8rem;
+            border-radius: 3rem;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.15s;
+            box-shadow: 0 6px 0 #b1441e;
+            border: 1px solid #ffa878;
+        }
+
+        .primary-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #b1441e;
+        }
+
+        .rating-btns {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .rating-btn {
+            border: none;
+            padding: 0.9rem 1.4rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.1s;
+            background: #333;
+            color: white;
+            border-bottom: 4px solid #1a1a1a;
+            flex: 1 0 120px;
+        }
+
+        .rating-btn.hard {
+            background: #b0003a;
+            border-bottom-color: #5a001d;
+        }
+        .rating-btn.unsure {
+            background: #b95f00;
+            border-bottom-color: #6a3800;
+        }
+        .rating-btn.easy {
+            background: #1f7840;
+            border-bottom-color: #0e4020;
+        }
+        .rating-btn:active {
+            transform: translateY(4px);
+            border-bottom-width: 2px;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 3rem;
+            color: #aaa;
+            font-size: 1.4rem;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #5f5f5f;
+            margin-top: 1.8rem;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="title-bar">
+        <h1>📘 第18課 · フラッシュカード</h1>
+        <div class="direction-toggle" id="directionToggle">
+            <button class="direction-btn active" data-dir="jp2en">日本語 → English</button>
+            <button class="direction-btn" data-dir="en2jp">English → 日本語</button>
+        </div>
+    </div>
+
+    <div class="stats">
+        <span>📇 カード残り <span id="remainingCount">0</span></span>
+        <span class="stack-badge" id="currentModeLabel">日本語→英語</span>
+    </div>
+
+    <!-- main card area -->
+    <div id="cardArea" class="card">
+        <!-- front (question) -->
+        <div id="frontContainer">
+            <div class="question-box">
+                <div class="question-label" id="questionLabel">日本語</div>
+                <div class="question-text" id="questionWord">読み込み中...</div>
+                <div class="sample-sentence" id="sampleSentenceBox">
+                    <span id="sampleJapanese">毎日 コーヒーを 飲みます。</span>
+                    <small id="sampleTranslation">I drink coffee every day.</small>
+                </div>
+            </div>
+            <div class="action-row">
+                <button class="primary-btn" id="viewAnswerBtn">👀 答えを見る</button>
+            </div>
+        </div>
+
+        <!-- back (answer + rating)  initially hidden -->
+        <div id="backContainer" class="hidden">
+            <div class="answer-section">
+                <div class="answer-revealed">
+                    <div class="answer-word" id="answerWord">ー</div>
+                    <div class="answer-translation" id="answerMeaning">ー</div>
+                </div>
+                <!-- same sample sentence displayed again (optional) -->
+                <div class="sample-sentence" style="margin-top:1rem; background:#1f1f1f;">
+                    <span id="sampleJapanese2">毎日 コーヒーを 飲みます。</span>
+                    <small id="sampleTranslation2">I drink coffee every day.</small>
+                </div>
+            </div>
+            <div class="rating-btns" id="ratingPanel">
+                <button class="rating-btn hard" data-rating="hard">🔴 むずかしい</button>
+                <button class="rating-btn unsure" data-rating="unsure">🟡 ちょっと不安</button>
+                <button class="rating-btn easy" data-rating="easy">🟢 簡単</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- empty state (hidden by default) -->
+    <div id="emptyState" class="empty-message hidden">
+        ✨ おつかれさま！ 全カード完了です。<br>また明日勉強しましょう。
+    </div>
+
+    <div class="footer-note">
+        * 復習間隔: むずかしい(すぐ再出) | 不安(3枚後) | 簡単(5枚後)
+    </div>
+</div>
+
+<script>
+(function(){
+    // ---------- Minna no Nihongo 2nd Ed. 第18課 語彙リスト (修正済み) ----------
+    const vocabRaw = [
+        // 日本語, 英語, 例文(日), 例文(英)
+        ["運転します", "drive", "父は トラックを 運転します。", "My father drives a truck."],
+        ["やめます", "quit / stop", "たばこを やめます。", "I will quit smoking."],
+        ["洗います", "wash", "毎朝 手を 洗います。", "I wash my hands every morning."],
+        ["吸います", "smoke (inhale)", "ここで たばこを 吸わないでください。", "Please don't smoke here."],
+        ["変わります", "change (oneself)", "会社が 大きいビルに 変わります。", "The company is changing to a big building."],
+        ["住みます", "live (reside)", "大阪に 住んでいます。", "I live in Osaka."],
+        ["座ります", "sit down", "どうぞ ここに 座ってください。", "Please sit here."],
+        ["入ります", "enter", "部屋に 入ります。", "I enter the room."],
+        ["開けます", "open (something)", "窓を 開けます。", "I open the window."],
+        ["出します", "take out / submit", "レポートを 出します。", "I submit the report."],
+        ["(学校に)入ります", "to start school", "4月に 大学に 入ります。", "I will start university in April."],  // 修正箇所
+        ["出ます", "leave / attend", "会議に 出ます。", "I attend the meeting."],
+        ["結婚します", "get married", "来年 結婚します。", "I will get married next year."],
+        ["遅刻します", "be late", "もう 遅刻しません。", "I won't be late anymore."],
+        ["見学します", "visit / observe (a place)", "工場を 見学します。", "I will tour the factory."],
+        ["お客さん", "customer / guest", "お客さんが 来ます。", "A guest will come."],
+        ["荷物", "luggage / package", "荷物が 重いです。", "The luggage is heavy."],
+        ["玄関", "entrance hall / front door", "玄関に 靴が あります。", "There are shoes at the entrance."],
+        ["電気", "light / electricity", "電気を 消します。", "I turn off the light."],
+        ["襖", "fusuma (sliding door)", "襖を 閉めます。", "I close the fusuma."],
+        ["お茶", "tea (green tea)", "お茶を 飲みませんか。", "Won't you have some tea?"],
+        ["生活", "life / livelihood", "日本の 生活は 便利です。", "Life in Japan is convenient."],
+        ["自分", "oneself", "自分で 料理します。", "I cook by myself."],
+        ["ほとんど", "almost all / mostly", "宿題は ほとんど 終わりました。", "I've almost finished homework."],
+        ["ずいぶん", "very / extremely (surprise)", "ずいぶん 大きい うちですね。", "What a very big house!"],
+        ["こんな", "this kind of", "こんな 本を 読んでいます。", "I'm reading this kind of book."],
+        ["そんな", "that kind of", "そんな こと、知りません。", "I don't know that kind of thing."],
+        ["あんな", "that kind of (over there)", "あんな 車に 乗りたいです。", "I want to drive that kind of car."],
+        ["どんな", "what kind of", "どんな 音楽が 好きですか。", "What kind of music do you like?"],
+        ["…てもいいですか", "may I do ~ ?", "写真を とってもいいですか。", "May I take a photo?"],
+        ["…てはいけません", "must not do ~", "ここに 入ってはいけません。", "You must not enter here."],
+        ["…ちゃいけません／じゃいけません", "must not (colloquial)", "遅れちゃいけません。", "You mustn't be late."],
+    ];
+
+    // clean duplicates and keep unique by japanese term (simple approach)
+    const seen = new Set();
+    const vocab = vocabRaw.filter(item => {
+        const jp = item[0].trim();
+        if (seen.has(jp)) return false;
+        seen.add(jp);
+        return true;
+    }).map(([jp, en, sampleJp, sampleEn]) => ({
+        jp: jp.trim(),
+        en: en.trim(),
+        sampleJp: sampleJp || jp + " の例文。",  // fallback just in case
+        sampleEn: sampleEn || "Example sentence."
+    }));
+
+    // ---------- Game state ----------
+    let direction = 'jp2en';          // 'jp2en' or 'en2jp'
+    let cards = [];                   // working queue (objects with rating metadata)
+    let originalCards = [];            // keeps fresh copy to rebuild if needed
+
+    // UI elements
+    const elFront = document.getElementById('frontContainer');
+    const elBack = document.getElementById('backContainer');
+    const emptyState = document.getElementById('emptyState');
+    const questionLabel = document.getElementById('questionLabel');
+    const questionWord = document.getElementById('questionWord');
+    const sampleJapanese = document.getElementById('sampleJapanese');
+    const sampleTranslation = document.getElementById('sampleTranslation');
+    const sampleJapanese2 = document.getElementById('sampleJapanese2');
+    const sampleTranslation2 = document.getElementById('sampleTranslation2');
+    const answerWord = document.getElementById('answerWord');
+    const answerMeaning = document.getElementById('answerMeaning');
+    const viewAnswerBtn = document.getElementById('viewAnswerBtn');
+    const ratingPanel = document.getElementById('ratingPanel');
+    const remainingSpan = document.getElementById('remainingCount');
+    const modeLabel = document.getElementById('currentModeLabel');
+    const dirBtns = document.querySelectorAll('.direction-btn');
+
+    // helpers
+    function updateRemaining() {
+        remainingSpan.innerText = cards.length;
+        if (cards.length === 0) {
+            elFront.classList.add('hidden');
+            elBack.classList.add('hidden');
+            emptyState.classList.remove('hidden');
+        } else {
+            elFront.classList.remove('hidden');
+            elBack.classList.add('hidden');   // always start hidden at front
+            emptyState.classList.add('hidden');
+            renderCurrentFront();
+        }
+    }
+
+    // get current card (first in array)
+    function currentCard() {
+        return cards.length > 0 ? cards[0] : null;
+    }
+
+    // render front based on direction
+    function renderCurrentFront() {
+        const card = currentCard();
+        if (!card) return;
+
+        if (direction === 'jp2en') {
+            questionLabel.innerText = '日本語';
+            questionWord.innerText = card.jp;
+        } else {
+            questionLabel.innerText = 'English';
+            questionWord.innerText = card.en;
+        }
+        // sample always shows both, but we can keep japanese main line
+        sampleJapanese.innerText = card.sampleJp;
+        sampleTranslation.innerText = card.sampleEn;
+
+        // also prefill answer side hidden fields (but not shown yet)
+        answerWord.innerText = direction === 'jp2en' ? card.en : card.jp;
+        answerMeaning.innerText = direction === 'jp2en' ? card.jp : card.en;  // opposite meaning
+
+        sampleJapanese2.innerText = card.sampleJp;
+        sampleTranslation2.innerText = card.sampleEn;
+    }
+
+    // reshuffle cards (random order) – preserve only ids/metadata
+    function reshuffleQueue() {
+        // Fisher-Yates
+        for (let i = cards.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [cards[i], cards[j]] = [cards[j], cards[i]];
+        }
+    }
+
+    // initialize deck (fresh from vocab)
+    function initDeck() {
+        cards = vocab.map((v, idx) => ({
+            id: idx,
+            jp: v.jp,
+            en: v.en,
+            sampleJp: v.sampleJp,
+            sampleEn: v.sampleEn,
+            // optional streak etc
+        }));
+        originalCards = [...cards]; // backup
+        reshuffleQueue();
+        updateRemaining();
+    }
+
+    // handle rating: insert card back after n cards based on difficulty
+    function rateCurrent(rating) {
+        if (cards.length === 0) return;
+
+        const current = cards.shift(); // remove current
+
+        let insertPos = 0;
+        if (rating === 'hard') {
+            // むずかしい → put it as the 2nd element (index 1)
+            insertPos = 1;
+        } else if (rating === 'unsure') {
+            // ちょっと不安 → 3 cards later (index 3)
+            insertPos = 3;
+        } else if (rating === 'easy') {
+            // 簡単 → 5 cards later (index 5)
+            insertPos = 5;
+        }
+
+        // boundary check: if cards.length is small, just push to end
+        if (insertPos >= cards.length) {
+            cards.push(current);
+        } else if (insertPos > 0) {
+            cards.splice(insertPos, 0, current);
+        } else {
+            // insertPos = 0 (shouldn't happen, but fallback to end)
+            cards.push(current);
+        }
+
+        // if after removal we have zero, show empty state
+        updateRemaining(); // also re-render front (first card)
+    }
+
+    // switch direction and refresh front
+    function setDirection(newDir) {
+        direction = newDir;
+        modeLabel.innerText = direction === 'jp2en' ? '日本語→英語' : '英語→日本語';
+        dirBtns.forEach(btn => {
+            const val = btn.dataset.dir;
+            if (val === newDir) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+        // if a card exists, re-render front
+        if (currentCard()) renderCurrentFront();
+    }
+
+    // event listeners
+    viewAnswerBtn.addEventListener('click', () => {
+        if (!currentCard()) return;
+        // show answer side, hide front side
+        elFront.classList.add('hidden');
+        elBack.classList.remove('hidden');
+    });
+
+    ratingPanel.addEventListener('click', (e) => {
+        const btn = e.target.closest('.rating-btn');
+        if (!btn) return;
+        const rating = btn.dataset.rating; // 'hard', 'unsure', 'easy'
+        rateCurrent(rating);
+    });
+
+    dirBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const dir = btn.dataset.dir;
+            if (dir === 'jp2en' || dir === 'en2jp') {
+                setDirection(dir);
+            }
+        });
+    });
+
+    // start the game
+    initDeck();
+
+    // ensure dark mode and everything ready
+    // additionally, if someone clicks view answer while empty -> ignore
+})();
+</script>
+</body>
+</html>
